@@ -5,11 +5,11 @@
  #	Database name.
  #	For SQLite3 path to database file must be provided. DBUser and DBPassword are ignored.
 +#	If provided name does not contain '/' or ':' (no a path or special type) a .db file in /var/lib/zabbix will be used.
- #	If the Net Service Name connection method is used to connect to Oracle database, specify the service name from
- #	the tnsnames.ora file or set to empty string; also see the TWO_TASK environment variable if DBName is set to
- #	empty string.
---- zabbix-7.0.3/src/libs/zbxdb/db.c.orig	2024-08-22 14:35:46.382451647 +0200
-+++ zabbix-7.0.3/src/libs/zbxdb/db.c	2024-08-22 15:08:36.432915877 +0200
+ #	Warning: do not attempt to use the same database Zabbix server is using.
+ #
+ # Mandatory: yes
+--- zabbix-7.0.3/src/libs/zbxdb/dbconn.c.orig	2024-08-22 14:35:46.382451647 +0200
++++ zabbix-7.0.3/src/libs/zbxdb/dbconn.c	2024-08-22 15:08:36.432915877 +0200
 @@ -437,6 +437,7 @@ int	zbx_db_connect_basic(const zbx_confi
  	unsigned int	i = 0;
  #elif defined(HAVE_SQLITE3)
@@ -18,25 +18,29 @@
  #endif
  
  	/* Allow executing statements during a connection initialization. Make sure to mark transaction as failed. */
-@@ -851,11 +852,16 @@ int	zbx_db_connect_basic(const zbx_confi
- 
+@@ -851,14 +852,19 @@ int	zbx_db_connect_basic(const zbx_confi
+ 		ret = ZBX_DB_OK;
  out:
  #elif defined(HAVE_SQLITE3)
-+	if (!strchr(cfg->config_dbname, '/') && !strchr(cfg->config_dbname, ':')) {
-+		dbpath = zbx_dsprintf(NULL, "/var/lib/zabbix/%s.db", cfg->config_dbname);
++	if (!strchr(db->config->dbname, '/') && !strchr(db->config->dbname, ':')) {
++		dbpath = zbx_dsprintf(NULL, "/var/lib/zabbix/%s.db", db->config->dbname);
 +	} else {
-+		dbpath = strdup(cfg->config_dbname);
++		dbpath = strdup(db->config->dbname);
 +	}
  #ifdef HAVE_FUNCTION_SQLITE3_OPEN_V2
--	if (SQLITE_OK != sqlite3_open_v2(cfg->config_dbname, &conn, SQLITE_OPEN_READWRITE |
-+	if (SQLITE_OK != sqlite3_open_v2(dbpath, &conn, SQLITE_OPEN_READWRITE |
- 		SQLITE_OPEN_CREATE, NULL))
+-	if (SQLITE_OK != sqlite3_open_v2(db->config->dbname, &db->conn, SQLITE_OPEN_READWRITE |
++	if (SQLITE_OK != sqlite3_open_v2(dbpath, &db->conn, SQLITE_OPEN_READWRITE |
+ 			SQLITE_OPEN_CREATE, NULL))
  #else
--	if (SQLITE_OK != sqlite3_open(cfg->config_dbname, &conn))
-+	if (SQLITE_OK != sqlite3_open(dbpath, &conn))
+-	if (SQLITE_OK != sqlite3_open(db->config->dbname, &db->conn))
++	if (SQLITE_OK != sqlite3_open(dbpath, &db->conn))
  #endif
  	{
- 		zbx_db_errlog(ERR_Z3001, 0, sqlite3_errmsg(conn), cfg->config_dbname);
+-		dbconn_errlog(db, ERR_Z3001, 0, sqlite3_errmsg(db->conn), db->config->dbname);
++		dbconn_errlog(db, ERR_Z3001, 0, sqlite3_errmsg(db->conn), dbpath);
+ 		ret = ZBX_DB_DOWN;
+ 		goto out;
+ 	}
 @@ -895,6 +901,7 @@ out:
  
  	zbx_free(path);
@@ -44,4 +48,4 @@
 +	free(dbpath);
  #endif	/* HAVE_SQLITE3 */
  	if (ZBX_DB_OK != ret)
- 		zbx_db_close_basic();
+ 		dbconn_close(db);

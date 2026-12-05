@@ -110,8 +110,8 @@ diff -urNp -x '*.orig' zabbix-5.2.3.org/ui/include/classes/setup/CSetupWizard.ph
 --- zabbix-5.2.3.org/ui/include/classes/setup/CSetupWizard.php	2020-12-21 10:47:57.000000000 +0100
 +++ zabbix-5.2.3/ui/include/classes/setup/CSetupWizard.php	2021-08-24 11:18:50.376675510 +0200
 @@ -604,7 +604,7 @@ class CSetupWizard extends CForm {
- 
- 		$this->setConfig('ZBX_CONFIG_FILE_CORRECT', true);
+ 			];
+ 		}
  
 -		$config_file_name = APP::getRootDir().CConfigFile::CONFIG_FILE_PATH;
 +		$config_file_name = '/etc/zabbix/frontend/zabbix.conf.php';

@@ -1,26 +1,26 @@
 --- zabbix-7.0.20/configure.ac.orig	2025-10-28 08:32:39.701807634 +0100
 +++ zabbix-7.0.20/configure.ac	2025-10-30 16:00:32.881049137 +0100
 @@ -24,7 +24,7 @@
+ AC_CONFIG_SRCDIR([src/zabbix_server/server.c])
+ AC_CONFIG_HEADERS([include/common/config.h])
  
- AC_CONFIG_HEADERS(include/common/config.h)
+-AC_SUBST(DEFAULT_INCLUDES, ['-I$(top_srcdir)/include/common -I$(top_srcdir)/include -I$(top_srcdir)/src'])
++AC_SUBST(DEFAULT_INCLUDES, ['-I$(top_srcdir)/include/common -I$(top_builddir)/include/common -I$(top_srcdir)/include -I$(top_srcdir)/src'])
  
--AC_SUBST(DEFAULT_INCLUDES, ['-I$(top_srcdir)/include/common -I$(top_srcdir)/include'])
-+AC_SUBST(DEFAULT_INCLUDES, ['-I$(top_srcdir)/include/common -I$(top_builddir)/include/common -I$(top_srcdir)/include'])
- 
+ AC_CANONICAL_BUILD
  AC_CANONICAL_HOST
- 
 @@ -1909,7 +1909,7 @@
  fi
  
  if test "x$agent2" = "xyes"; then
--	CGO_CFLAGS="$TLS_CFLAGS $LIBPCRE_CFLAGS $LIBPCRE2_CFLAGS"
-+	CGO_CFLAGS="-I\$(abs_top_builddir)/include/common $TLS_CFLAGS $LIBPCRE_CFLAGS $LIBPCRE2_CFLAGS"
+-	CGO_CFLAGS="$TLS_CFLAGS $LIBPCRE2_CFLAGS"
++	CGO_CFLAGS="-I\$(abs_top_builddir)/include/common $TLS_CFLAGS $LIBPCRE2_CFLAGS"
  	CGO_LDFLAGS="$AGENT2_LDFLAGS $LD_START_GROUP \
  		\${abs_top_builddir}/src/libs/zbxalgo/libzbxalgo.a \
- 		\${abs_top_builddir}/src/libs/zbxinterface/libzbxinterface.a \
+ 		\${abs_top_builddir}/src/libs/zbxcommon/libzbxcommon.a \
 --- zabbix-7.0.20/src/zabbix_js/Makefile.am.orig	2025-10-27 14:55:59.257664974 +0100
 +++ zabbix-7.0.20/src/zabbix_js/Makefile.am	2025-10-30 16:12:43.195582140 +0100
-@@ -5,30 +5,30 @@
+@@ -5,31 +5,31 @@
  zabbix_js_SOURCES = zabbix_js.c
  
  zabbix_js_LDADD = \
@@ -33,6 +33,16 @@
 -	$(top_srcdir)/src/libs/zbxprof/libzbxprof.a \
 -	$(top_srcdir)/src/libs/zbxnix/libzbxnix.a \
 -	$(top_srcdir)/src/libs/zbxcomms/libzbxcomms.a \
++	$(top_builddir)/src/libs/zbxlog/libzbxlog.a \
++	$(top_builddir)/src/libs/zbxembed/libzbxembed.a \
++	$(top_builddir)/src/libs/zbxjson/libzbxjson.a \
++	$(top_builddir)/src/libs/zbxregexp/libzbxregexp.a \
++	$(top_builddir)/src/libs/zbxthreads/libzbxthreads.a \
++	$(top_builddir)/src/libs/zbxmutexs/libzbxmutexs.a \
++	$(top_builddir)/src/libs/zbxprof/libzbxprof.a \
++	$(top_builddir)/src/libs/zbxnix/libzbxnix.a \
++	$(top_builddir)/src/libs/zbxcomms/libzbxcomms.a \
+ 	$(top_builddir)/src/libs/zbxresolver/libzbxresolver.a \
 -	$(top_srcdir)/src/libs/zbxip/libzbxip.a \
 -	$(top_srcdir)/src/libs/zbxgetopt/libzbxgetopt.a \
 -	$(top_srcdir)/src/libs/zbxhash/libzbxhash.a \
@@ -48,15 +58,6 @@
 -	$(top_srcdir)/src/libs/zbxcommon/libzbxcommon.a \
 -	$(top_srcdir)/src/libs/zbxbincommon/libzbxbincommon.a \
 -	$(top_srcdir)/src/libs/zbxcurl/libzbxcurl.a
-+	$(top_builddir)/src/libs/zbxlog/libzbxlog.a \
-+	$(top_builddir)/src/libs/zbxembed/libzbxembed.a \
-+	$(top_builddir)/src/libs/zbxjson/libzbxjson.a \
-+	$(top_builddir)/src/libs/zbxregexp/libzbxregexp.a \
-+	$(top_builddir)/src/libs/zbxthreads/libzbxthreads.a \
-+	$(top_builddir)/src/libs/zbxmutexs/libzbxmutexs.a \
-+	$(top_builddir)/src/libs/zbxprof/libzbxprof.a \
-+	$(top_builddir)/src/libs/zbxnix/libzbxnix.a \
-+	$(top_builddir)/src/libs/zbxcomms/libzbxcomms.a \
 +	$(top_builddir)/src/libs/zbxip/libzbxip.a \
 +	$(top_builddir)/src/libs/zbxgetopt/libzbxgetopt.a \
 +	$(top_builddir)/src/libs/zbxhash/libzbxhash.a \
@@ -127,7 +128,7 @@
  	golang.zabbix.com/agent2/cmd/zabbix_web_service
  
  build: ${TARGETS}
-@@ -95,9 +95,9 @@
+@@ -95,13 +95,13 @@
  	$(INSTALL) -d "$(DESTDIR)$(sbindir)"
  	$(INSTALL_PROGRAM) bin/zabbix_agent2 "$(DESTDIR)$(sbindir)"
  	$(INSTALL) -d "$(DESTDIR)$(AGENT2_PLUGIN_CONFIG_DIR)"
@@ -139,43 +140,11 @@
  	for _f in *.conf; do \
  		$(INSTALL_DATA) $${_f} "$(DESTDIR)$(AGENT2_PLUGIN_CONFIG_DIR)"; \
  	done)
---- zabbix-7.0.20/src/go/pkg/zbxlib/globals_linux.go.orig	2025-10-28 08:32:37.097787756 +0100
-+++ zabbix-7.0.20/src/go/pkg/zbxlib/globals_linux.go	2025-10-30 23:13:52.195425445 +0100
-@@ -17,34 +17,6 @@
- /* cspell:disable */
- 
- /*
--#cgo LDFLAGS: -Wl,--start-group
--#cgo LDFLAGS: ${SRCDIR}/../../../zabbix_agent/logfiles/libzbxlogfiles.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxnum/libzbxnum.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxstr/libzbxstr.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxfile/libzbxfile.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxparam/libzbxparam.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxexpr/libzbxexpr.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxip/libzbxip.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxcomms/libzbxcomms.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxcommon/libzbxcommon.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxcrypto/libzbxcrypto.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxthreads/libzbxthreads.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxmutexs/libzbxmutexs.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxnix/libzbxnix.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxhttp/libzbxhttp.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxcompress/libzbxcompress.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxregexp/libzbxregexp.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxsysinfo/libzbxagentsysinfo.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxsysinfo/common/libcommonsysinfo.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxsysinfo/simple/libsimplesysinfo.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxsysinfo/linux/libspechostnamesysinfo.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxsysinfo/linux/libspecsysinfo.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxexec/libzbxexec.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxalgo/libzbxalgo.a
--#cgo LDFLAGS: ${SRCDIR}/../../../libs/zbxjson/libzbxjson.a
--#cgo pcre  LDFLAGS: -lz -lpcre -lresolv
--#cgo pcre2 LDFLAGS: -lz -lpcre2-8 -lresolv
--#cgo LDFLAGS: -Wl,--end-group
- 
- #include "zbxsysinfo.h"
- #include "zbxcomms.h"
+-	(cd conf/zabbix_agent2.d/plugins.d/nix && \
++	(cd $(srcdir)/conf/zabbix_agent2.d/plugins.d/nix && \
+ 	for _f in *.conf; do \
+ 		$(INSTALL_DATA) $${_f} "$(DESTDIR)$(AGENT2_PLUGIN_CONFIG_DIR)"; \
+ 	done)
 --- zabbix-7.0.20/src/zabbix_java/Makefile.am.orig	2025-10-27 14:55:59.245664887 +0100
 +++ zabbix-7.0.20/src/zabbix_java/Makefile.am	2025-10-30 23:24:04.882160839 +0100
 @@ -9,7 +9,7 @@

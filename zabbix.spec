@@ -20,19 +20,19 @@
 
 %{?with_java:%{?use_default_jdk}}
 
-%define		php_min_version 7.2.5
+%define		php_min_version 8.2.0
 Summary:	Zabbix - network monitoring software
 Summary(pl.UTF-8):	Zabbix - oprogramowanie do monitorowania sieci
 Name:		zabbix
-Version:	7.0.32
+Version:	8.0.0
 Release:	1
 License:	GPL v2+
 Group:		Networking/Utilities
 # https://www.zabbix.com/download_sources
-Source0:	https://cdn.zabbix.com/zabbix/sources/stable/7.0/%{name}-%{version}.tar.gz
-# Source0-md5:	8d0a2a2669b00c656ef789b66a7545e4
+Source0:	https://cdn.zabbix.com/zabbix/sources/stable/8.0/%{name}-%{version}.tar.gz
+# Source0-md5:	9978b9ea216bebbd47c778267d7f274f
 Source100:	go-vendor.tar.xz
-# Source100-md5:	fb1022b74613b5db88ef1d94a82c132a
+# Source100-md5:	bd1f743fbbeb1b836120f34ac68ff1bf
 Source1:	%{name}-apache.conf
 Source2:	%{name}_server.service
 Source3:	%{name}_agentd.service
@@ -63,16 +63,16 @@ BuildRequires:	iksemel-devel
 %{?with_java:%buildrequires_jdk}
 BuildRequires:	rpm-build >= 4.6
 %{?with_java:BuildRequires:	rpm-pld-macros-javaprov}
-%{?with_agent2:BuildRequires:	golang >= 1.24.10}
+%{?with_agent2:BuildRequires:	golang >= 1.25.12}
 BuildRequires:	libevent-devel
-BuildRequires:	libssh2-devel
+BuildRequires:	libssh2-devel >= 1.8.0
 BuildRequires:	libtool
 BuildRequires:	libxml2-devel
 %{?with_mysql:BuildRequires:	mysql-devel}
 BuildRequires:	net-snmp-devel
 BuildRequires:	openldap-devel >= 2.4.6
 BuildRequires:	openssl-devel >= 1.1.0
-BuildRequires:	pcre-devel
+BuildRequires:	pcre2-8-devel
 %{?with_pgsql:BuildRequires:	postgresql-devel}
 BuildRequires:	rpmbuild(macros) >= 2.043
 %{?with_sqlite3:BuildRequires:	sqlite3-devel}
@@ -259,6 +259,7 @@ Summary:	MySQL support for Zabbix proxy
 Summary(pl.UTF-8):	Obsługa MySQL dla proxy do Zabbiksa
 Group:		Networking/Utilities
 Requires:	curl-libs >= 7.19.1
+Requires:	libssh2 >= 1.8.0
 Provides:	%{name}-proxy(db) = %{version}-%{release}
 Obsoletes:	zabbix-proxy-postgresql
 Obsoletes:	zabbix-proxy-sqlite3
@@ -274,6 +275,7 @@ Summary:	PostgreSQL support for Zabbix proxy
 Summary(pl.UTF-8):	Obsługa PostgreSQL dla proxy do Zabbiksa
 Group:		Networking/Utilities
 Requires:	curl-libs >= 7.19.1
+Requires:	libssh2 >= 1.8.0
 Provides:	%{name}-proxy(db) = %{version}-%{release}
 Obsoletes:	zabbix-proxy-mysql
 Obsoletes:	zabbix-proxy-sqlite3
@@ -289,6 +291,7 @@ Summary:	SQLite 3 support for Zabbix proxy
 Summary(pl.UTF-8):	Obsługa SQLite 3 dla proxy do Zabbiksa
 Group:		Networking/Utilities
 Requires:	curl-libs >= 7.19.1
+Requires:	libssh2 >= 1.8.0
 Provides:	%{name}-proxy(db) = %{version}-%{release}
 Obsoletes:	zabbix-proxy-mysql
 Obsoletes:	zabbix-proxy-postgresql
@@ -334,6 +337,7 @@ Summary:	MySQL support for Zabbix server
 Summary(pl.UTF-8):	Obsługa MySQL sla serwera Zabbiksa
 Group:		Networking/Utilities
 Requires:	curl-libs >= 7.19.1
+Requires:	libssh2 >= 1.8.0
 Provides:	%{name}-server(db) = %{version}-%{release}
 Obsoletes:	zabbix-server-postgresql
 Obsoletes:	zabbix-server-sqlite3
@@ -350,6 +354,7 @@ Summary:	PostgreSQL support for Zabbix server
 Summary(pl.UTF-8):	Obsługa PostgreSQL sla serwera Zabbiksa
 Group:		Networking/Utilities
 Requires:	curl-libs >= 7.19.1
+Requires:	libssh2 >= 1.8.0
 Provides:	%{name}-server(db) = %{version}-%{release}
 Obsoletes:	zabbix-server-mysql
 Obsoletes:	zabbix-server-sqlite3
@@ -395,7 +400,7 @@ configure() {
 	--with-ldap \
 	--with-libcurl \
 	--with-libevent \
-	--with-libpcre \
+	--with-libpcre2 \
 	--with-libxml2 \
 	--with-net-snmp \
 	--with-openipmi \

@@ -1,23 +1,23 @@
 --- zabbix-7.0.20/include/zbxcacheconfig.h.orig	2025-10-28 08:32:37.089787694 +0100
 +++ zabbix-7.0.20/include/zbxcacheconfig.h	2025-10-30 20:38:52.698720790 +0100
 @@ -204,7 +204,7 @@
- 	char			ssl_key_file_orig[ZBX_ITEM_SSL_KEY_FILE_LEN_MAX], *ssl_key_file;
- 	char			ssl_key_password_orig[ZBX_ITEM_SSL_KEY_PASSWORD_LEN_MAX], *ssl_key_password;
+ 	char			*ssl_key_file;
+ 	char			*ssl_key_password;
  	zbx_vector_ptr_pair_t 	script_params;
 -	char			error_hash[ZBX_SHA512_BINARY_LENGTH];
 +	char			error_hash[ZBX_SHA512_BINARY_LENGTH] __attribute__((aligned(__alignof__(uint64_t))));
  	unsigned char		*formula_bin;
- 	int			snmp_max_repetitions;
- 	unsigned char		preprocessing;
+ 	char			*query;
+ 	char			time_shift_orig[ZBX_ITEM_TIME_SHIFT_LEN_MAX];
 @@ -233,7 +233,7 @@
- 	zbx_uint64_t		valuemapid;
  	char			key_orig[ZBX_ITEM_KEY_LEN * ZBX_MAX_BYTES_IN_UTF8_CHAR + 1];
+ #define ZBX_HYSTORY_SYNC_PREALOCATED_UNITS_SIZE		8
  	char			*units;
 -	char			error_hash[ZBX_SHA512_BINARY_LENGTH];
 +	char			error_hash[ZBX_SHA512_BINARY_LENGTH] __attribute__((aligned(__alignof__(uint64_t))));
+ #define ZBX_HYSTORY_SYNC_PREALOCATED_PERIOD_SIZE	8
  	char			*history_period, *trends_period;
  	int			mtime;
- 	int			history_sec;
 --- zabbix-7.0.20/include/zbxdbhigh.h.orig	2025-10-28 08:32:37.089787694 +0100
 +++ zabbix-7.0.20/include/zbxdbhigh.h	2025-10-30 20:38:52.712053726 +0100
 @@ -752,7 +752,7 @@
