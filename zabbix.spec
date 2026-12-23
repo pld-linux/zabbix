@@ -151,7 +151,7 @@ Wspólne pliki dla oprogramowania monitorującego Zabbix.
 
 %package agentd
 Summary:	Zabbix Agent
-Summary(pl.UTF-8):	Agenta Zabbiksa
+Summary(pl.UTF-8):	Agent Zabbiksa
 Group:		Networking/Utilities
 Requires(post,preun):	/sbin/chkconfig
 Requires:	%{name}-common = %{version}-%{release}
@@ -169,6 +169,7 @@ Agent zbiera dane z lokalnej maszyny dla serwera Zabbix.
 
 %package agent2
 Summary:	Zabbix Agent 2
+Summary(pl.UTF-8):	Zabbix Agent 2 - agent Zabbiksa nowej generacji
 Group:		Networking/Utilities
 URL:		https://www.zabbix.com/documentation/current/manual/concepts/agent2
 Requires:	%{name}-common = %{version}-%{release}
@@ -176,10 +177,10 @@ Requires(post,preun):	/sbin/chkconfig
 Requires:	rc-scripts
 
 %description agent2
-Zabbix agent 2 is a new generation of Zabbix agent and may be used in
+Zabbix Agent 2 is a new generation of Zabbix agent and may be used in
 place of Zabbix agent.
 
-Zabbix agent 2 has been developed to:
+Zabbix Agent 2 has been developed to:
 - reduce the number of TCP connections
 - have greater check concurrency
 - be easily extendible with plugins.
@@ -194,6 +195,26 @@ A plugin should be able to:
 Passive checks work similarly to Zabbix agent. Active checks support
 scheduled/flexible intervals and check concurrency within one active
 server.
+
+%description agent2 -l pl.UTF-8
+Zabbix Agent 2 to agent Zabbiksa nowej generacji, który może zastąpić
+agenta Zabbiksa.
+
+Zabbix Agent 2 powstał, aby:
+- zmniejszyć liczbę połączeń TCP
+- pozwolić na większe zrównoleglenie testów
+- umożliwić rozszerzanie przez wtyczki.
+
+Wtyczka powinna być w stanie:
+- zapewnić trywialny test z zaledwie kilku prostych linii kodu
+- zapwenić złożone testy składające się z długo działających skryptów
+  oraz zbierania samodzielnych danych z okresowym odsyłaniem ich
+- zastąpić agenta Zabbiksa (w zakresie obsługi uprzedniej
+  funkcjonalności)
+
+Pasywne testy działają podobnie do agenta Zabbiksa. Aktywne obsługują
+zaplanowane i elastyczne okresy oraz zrównoleglenie w ramach jednego
+aktywnego serwera.
 
 %package frontend-php
 Summary:	PHP frontend for Zabbix
@@ -373,12 +394,16 @@ Ten pakiet zawiera serwer Zabbiksa z obsługą bazy danych PostgreSQL.
 
 %package java
 Summary:	Zabbix Java Gateway
+Summary(pl.UTF-8):	Bramka Javy dla Zabbiksa
 Group:		Networking/Utilities
 Requires:	%{name}-common = %{version}-%{release}
 Requires:	systemd-units >= 38
 
 %description java
 This package provides the Zabbix Java Gateway.
+
+%description java -l pl.UTF-8
+Ten pakiet zawiera bramkę Javy dla Zabbiksa.
 
 %prep
 %setup -q -a100
