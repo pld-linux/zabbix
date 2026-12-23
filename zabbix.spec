@@ -153,13 +153,13 @@ Wspólne pliki dla oprogramowania monitorującego Zabbix.
 Summary:	Zabbix Agent
 Summary(pl.UTF-8):	Agenta Zabbiksa
 Group:		Networking/Utilities
+Requires(post,preun):	/sbin/chkconfig
 Requires:	%{name}-common = %{version}-%{release}
 Requires:	systemd-units >= 38
-Obsoletes:	zabbix-agent-inetd
-Obsoletes:	zabbix-agent-standalone
-Requires(post,preun):	/sbin/chkconfig
 Requires:	curl-libs >= 7.19.1
 Requires:	rc-scripts
+Obsoletes:	zabbix-agent-inetd < 3
+Obsoletes:	zabbix-agent-standalone < 3
 
 %description agentd
 Zabbix agent collects data from the local system for a Zabbix server.
@@ -327,9 +327,9 @@ Requires:	%{name}-server(db) = %{version}-%{release}
 Requires:	group(icmp)
 Requires:	systemd-units >= 38
 Suggests:	fping
-Obsoletes:	zabbix-suckerd
-Obsoletes:	zabbix-trapper-inetd
-Obsoletes:	zabbix-trapper-standalone
+Obsoletes:	zabbix-suckerd < 1.1.7
+Obsoletes:	zabbix-trapper-inetd < 1.1.7
+Obsoletes:	zabbix-trapper-standalone < 1.1.7
 
 %description server
 This package provides the Zabbix server.
@@ -345,7 +345,7 @@ Requires:	curl-libs >= 7.19.1
 Requires:	libssh2 >= 1.8.0
 Provides:	%{name}-server(db) = %{version}-%{release}
 Obsoletes:	zabbix-server-postgresql
-Obsoletes:	zabbix-server-sqlite3
+Obsoletes:	zabbix-server-sqlite3 < 3.4
 
 %description server-mysql
 This package provides the Zabbix server binary for use with MySQL
@@ -362,7 +362,7 @@ Requires:	curl-libs >= 7.19.1
 Requires:	libssh2 >= 1.8.0
 Provides:	%{name}-server(db) = %{version}-%{release}
 Obsoletes:	zabbix-server-mysql
-Obsoletes:	zabbix-server-sqlite3
+Obsoletes:	zabbix-server-sqlite3 < 3.4
 
 %description server-postgresql
 This package provides the Zabbix server binary for use with PostgreSQL
