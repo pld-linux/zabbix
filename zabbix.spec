@@ -5,12 +5,12 @@
 #   /var/lib/zabbix/zabbix.db
 #
 # Conditional build:
-%bcond_without	pgsql 		# enable PostgreSQL support
-%bcond_without	sqlite3		# enable sqlite3 support
-%bcond_without	mysql		# enable MySQL support
-%bcond_without	java		# disable java support
-%bcond_without	agent2		# disable bulding of Go based agent2
-%bcond_without	frontend	# disable bulding of Go based agent2
+%bcond_without	pgsql 		# PostgreSQL support
+%bcond_without	sqlite3		# SQLite3 support
+%bcond_without	mysql		# MySQL support
+%bcond_without	java		# Java support
+%bcond_without	agent2		# Go based agent2
+%bcond_without	frontend	# PHP based frontend
 
 %define databases %{?with_sqlite3:sqlite3} %{?with_pgsql:postgresql} %{?with_mysql:mysql}
 %if %{with pgsql} || %{with mysql} || %{with sqlite3}
