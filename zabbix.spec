@@ -79,6 +79,7 @@ BuildRequires:	openldap-devel >= 2.4.6
 BuildRequires:	openssl-devel >= 1.1.0
 BuildRequires:	pcre2-8-devel
 %{?with_pgsql:BuildRequires:	postgresql-devel}
+BuildRequires:	rpm-build >= 4.6
 BuildRequires:	rpmbuild(macros) >= 2.043
 %{?with_sqlite3:BuildRequires:	sqlite3-devel}
 BuildRequires:	tar >= 1:1.22
