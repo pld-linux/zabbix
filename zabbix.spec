@@ -85,9 +85,9 @@ BuildRequires:	tar >= 1:1.22
 BuildRequires:	unixODBC-devel
 BuildRequires:	xz
 BuildRequires:	zlib-devel
-Requires:	%{name}-agentd = %{version}-%{release}
-%{?with_frontend:Requires:	%{name}-frontend-php = %{version}-%{release}}
-Requires:	%{name}-server = %{version}-%{release}
+Requires:	%{name}-agentd%{?_isa} = %{version}-%{release}
+%{?with_frontend:Requires:	%{name}-frontend-php%{?_isa} = %{version}-%{release}}
+Requires:	%{name}-server%{?_isa} = %{version}-%{release}
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
 %define		_sysconfdir	/etc/%{name}
@@ -154,9 +154,9 @@ Summary:	Zabbix Agent
 Summary(pl.UTF-8):	Agent Zabbiksa
 Group:		Networking/Utilities
 Requires(post,preun):	/sbin/chkconfig
-Requires:	%{name}-common = %{version}-%{release}
+Requires:	%{name}-common%{?_isa} = %{version}-%{release}
 Requires:	systemd-units >= 38
-Requires:	curl-libs >= 7.19.1
+Requires:	curl-libs%{?_isa} >= 7.19.1
 Requires:	rc-scripts
 Obsoletes:	zabbix-agent-inetd < 3
 Obsoletes:	zabbix-agent-standalone < 3
@@ -172,8 +172,8 @@ Summary:	Zabbix Agent 2
 Summary(pl.UTF-8):	Zabbix Agent 2 - agent Zabbiksa nowej generacji
 Group:		Networking/Utilities
 URL:		https://www.zabbix.com/documentation/current/manual/concepts/agent2
-Requires:	%{name}-common = %{version}-%{release}
 Requires(post,preun):	/sbin/chkconfig
+Requires:	%{name}-common%{?_isa} = %{version}-%{release}
 Requires:	rc-scripts
 
 %description agent2
@@ -268,7 +268,7 @@ Ten pakiet zawiera program odpytujÄcy agenta Zabbiksa.
 Summary:	Zabbix proxy
 Summary(pl.UTF-8):	Proxy do Zabbiksa
 Group:		Networking/Utilities
-Requires:	%{name}-common = %{version}-%{release}
+Requires:	%{name}-common%{?_isa} = %{version}-%{release}
 Requires:	group(icmp)
 Requires:	systemd-units >= 38
 Requires:	zabbix-proxy(db) = %{version}-%{release}
@@ -284,8 +284,8 @@ Ten pakiet zawiera proxy Zabbix.
 Summary:	MySQL support for Zabbix proxy
 Summary(pl.UTF-8):	Obsługa MySQL dla proxy do Zabbiksa
 Group:		Networking/Utilities
-Requires:	curl-libs >= 7.19.1
-Requires:	libssh2 >= 1.8.0
+Requires:	curl-libs%{?_isa} >= 7.19.1
+Requires:	libssh2%{?_isa} >= 1.8.0
 Provides:	%{name}-proxy(db) = %{version}-%{release}
 Obsoletes:	zabbix-proxy-postgresql
 Obsoletes:	zabbix-proxy-sqlite3
@@ -300,8 +300,8 @@ Ten pakiet zawiera proxy Zabbix z obsługą MySQL.
 Summary:	PostgreSQL support for Zabbix proxy
 Summary(pl.UTF-8):	Obsługa PostgreSQL dla proxy do Zabbiksa
 Group:		Networking/Utilities
-Requires:	curl-libs >= 7.19.1
-Requires:	libssh2 >= 1.8.0
+Requires:	curl-libs%{?_isa} >= 7.19.1
+Requires:	libssh2%{?_isa} >= 1.8.0
 Provides:	%{name}-proxy(db) = %{version}-%{release}
 Obsoletes:	zabbix-proxy-mysql
 Obsoletes:	zabbix-proxy-sqlite3
@@ -316,8 +316,8 @@ Ten pakiet zawiera proxy Zabbix z obsługą PostgreSQL.
 Summary:	SQLite 3 support for Zabbix proxy
 Summary(pl.UTF-8):	Obsługa SQLite 3 dla proxy do Zabbiksa
 Group:		Networking/Utilities
-Requires:	curl-libs >= 7.19.1
-Requires:	libssh2 >= 1.8.0
+Requires:	curl-libs%{?_isa} >= 7.19.1
+Requires:	libssh2%{?_isa} >= 1.8.0
 Provides:	%{name}-proxy(db) = %{version}-%{release}
 Obsoletes:	zabbix-proxy-mysql
 Obsoletes:	zabbix-proxy-postgresql
@@ -343,7 +343,7 @@ Ten pakiet zawiera program zawiadamiający Zabbiksa.
 Summary:	Zabbix server
 Summary(pl.UTF-8):	Serwer Zabbiksa
 Group:		Networking/Utilities
-Requires:	%{name}-common = %{version}-%{release}
+Requires:	%{name}-common%{?_isa} = %{version}-%{release}
 Requires:	%{name}-server(db) = %{version}-%{release}
 Requires:	group(icmp)
 Requires:	systemd-units >= 38
@@ -362,8 +362,8 @@ Ten pakiet zawiera serwer Zabbiksa.
 Summary:	MySQL support for Zabbix server
 Summary(pl.UTF-8):	Obsługa MySQL sla serwera Zabbiksa
 Group:		Networking/Utilities
-Requires:	curl-libs >= 7.19.1
-Requires:	libssh2 >= 1.8.0
+Requires:	curl-libs%{?_isa} >= 7.19.1
+Requires:	libssh2%{?_isa} >= 1.8.0
 Provides:	%{name}-server(db) = %{version}-%{release}
 Obsoletes:	zabbix-server-postgresql
 Obsoletes:	zabbix-server-sqlite3 < 3.4
@@ -379,8 +379,8 @@ Ten pakiet zawiera serwer Zabbiksa z obsługą bazy danych MySQL.
 Summary:	PostgreSQL support for Zabbix server
 Summary(pl.UTF-8):	Obsługa PostgreSQL sla serwera Zabbiksa
 Group:		Networking/Utilities
-Requires:	curl-libs >= 7.19.1
-Requires:	libssh2 >= 1.8.0
+Requires:	curl-libs%{?_isa} >= 7.19.1
+Requires:	libssh2%{?_isa} >= 1.8.0
 Provides:	%{name}-server(db) = %{version}-%{release}
 Obsoletes:	zabbix-server-mysql
 Obsoletes:	zabbix-server-sqlite3 < 3.4
@@ -396,7 +396,7 @@ Ten pakiet zawiera serwer Zabbiksa z obsługą bazy danych PostgreSQL.
 Summary:	Zabbix Java Gateway
 Summary(pl.UTF-8):	Bramka Javy dla Zabbiksa
 Group:		Networking/Utilities
-Requires:	%{name}-common = %{version}-%{release}
+Requires:	%{name}-common%{?_isa} = %{version}-%{release}
 Requires:	systemd-units >= 38
 
 %description java
