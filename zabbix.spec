@@ -5,11 +5,12 @@
 #   /var/lib/zabbix/zabbix.db
 #
 # Conditional build:
-%bcond_without	pgsql 	# enable PostgreSQL support
-%bcond_without	sqlite3	# enable sqlite3 support
-%bcond_without	mysql	# enable MySQL support
-%bcond_without	java	# disable java support
-%bcond_without	agent2	# disable bulding of Go based agent2
+%bcond_without	pgsql 		# enable PostgreSQL support
+%bcond_without	sqlite3		# enable sqlite3 support
+%bcond_without	mysql		# enable MySQL support
+%bcond_without	java		# disable java support
+%bcond_without	agent2		# disable bulding of Go based agent2
+%bcond_without	frontend	# disable bulding of Go based agent2
 
 %define databases %{?with_sqlite3:sqlite3} %{?with_pgsql:postgresql} %{?with_mysql:mysql}
 %define any_database %{with pgsql}%{with mysql}%{with sqlite3}
@@ -80,7 +81,7 @@ BuildRequires:	unixODBC-devel
 BuildRequires:	xz
 BuildRequires:	zlib-devel
 Requires:	%{name}-agentd = %{version}-%{release}
-Requires:	%{name}-frontend-php = %{version}-%{release}
+%{?with_frontend:Requires:	%{name}-frontend-php = %{version}-%{release}}
 Requires:	%{name}-server = %{version}-%{release}
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
@@ -450,7 +451,8 @@ done
 rm -rf $RPM_BUILD_ROOT
 install -d \
 	$RPM_BUILD_ROOT/etc/webapps/%{_webapp} \
-	$RPM_BUILD_ROOT{/etc/rc.d/init.d,%{_appdir}/frontends/php} \
+	$RPM_BUILD_ROOT{/etc/rc.d/init.d,%{_appdir}/frontends} \
+	%{?with_frontend:$RPM_BUILD_ROOT%{_appdir}/frontends/php} \
 	$RPM_BUILD_ROOT{/var/run/zabbix,/var/log/zabbix,%{systemdunitdir},%{systemdtmpfilesdir}}
 
 %{__make} -C build-agents install \
@@ -477,10 +479,12 @@ install -d $RPM_BUILD_ROOT/var/lib/zabbix
 touch $RPM_BUILD_ROOT/var/lib/zabbix/zabbix.db
 %endif
 
+%if %{with frontend}
 cp -r ui/* $RPM_BUILD_ROOT%{_appdir}/frontends/php
 
 cp -p %{SOURCE1} $RPM_BUILD_ROOT%{_webapps}/%{_webapp}/apache.conf
 cp -p %{SOURCE1} $RPM_BUILD_ROOT%{_webapps}/%{_webapp}/httpd.conf
+%endif
 
 install	%{SOURCE2} $RPM_BUILD_ROOT%{systemdunitdir}/zabbix_server.service
 install	%{SOURCE3} $RPM_BUILD_ROOT%{systemdunitdir}/zabbix_agentd.service
@@ -492,9 +496,13 @@ install	%{SOURCE4} $RPM_BUILD_ROOT%{systemdunitdir}/zabbix_proxy.service
 
 cp -p %{SOURCE6} $RPM_BUILD_ROOT%{systemdtmpfilesdir}/zabbix.conf
 
+%if %{with frontend}
 mv $RPM_BUILD_ROOT%{_appdir}/frontends/php/conf $RPM_BUILD_ROOT%{_sysconfdir}/frontend
 ln -s --relative $RPM_BUILD_ROOT{%{_sysconfdir}/frontend,%{_appdir}/frontends/php/conf}
 touch $RPM_BUILD_ROOT%{_sysconfdir}/frontend/zabbix.conf.php
+%else
+install -d $RPM_BUILD_ROOT%{_sysconfdir}/frontend
+%endif
 
 %if %{with java}
 mv $RPM_BUILD_ROOT%{_datadir}/zabbix_java/settings.sh $RPM_BUILD_ROOT%{_sysconfdir}/zabbix_java.conf
@@ -702,6 +710,7 @@ fi
 %{systemdunitdir}/zabbix_agent2.service
 %endif
 
+%if %{with frontend}
 %files frontend-php
 %defattr(644,root,root,755)
 %attr(750,root,http) %dir %{_webapps}/%{_webapp}
@@ -712,6 +721,7 @@ fi
 %attr(640,root,http) %config(noreplace) %verify(not md5 mtime size) %{_sysconfdir}/frontend/maintenance.inc.php
 %attr(640,root,http) %config(noreplace) %verify(not md5 mtime size) %{_sysconfdir}/frontend/zabbix.conf.php.example
 %{_appdir}/frontends/php
+%endif
 
 %files get
 %defattr(644,root,root,755)
