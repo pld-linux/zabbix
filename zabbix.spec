@@ -24,15 +24,15 @@
 Summary:	Zabbix - network monitoring software
 Summary(pl.UTF-8):	Zabbix - oprogramowanie do monitorowania sieci
 Name:		zabbix
-Version:	8.0.0
+Version:	8.0.1
 Release:	1
 License:	GPL v2+
 Group:		Networking/Utilities
 # https://www.zabbix.com/download_sources
 Source0:	https://cdn.zabbix.com/zabbix/sources/stable/8.0/%{name}-%{version}.tar.gz
-# Source0-md5:	9978b9ea216bebbd47c778267d7f274f
+# Source0-md5:	13af23b36efa24a0491407151bbabc54
 Source100:	go-vendor.tar.xz
-# Source100-md5:	bd1f743fbbeb1b836120f34ac68ff1bf
+# Source100-md5:	68784e285fc2dc76a9d4b67c04227a50
 Source1:	%{name}-apache.conf
 Source2:	%{name}_server.service
 Source3:	%{name}_agentd.service
@@ -51,8 +51,7 @@ Patch0:		config.patch
 Patch1:		sqlite3_dbname.patch
 Patch2:		always_compile_ipc.patch
 Patch3:		go-vendor.patch
-Patch4:		builddir.patch
-Patch5:		sha512-unaligned.patch
+Patch4:		sha512-unaligned.patch
 URL:		https://www.zabbix.com/
 BuildRequires:	OpenIPMI-devel
 BuildRequires:	autoconf
@@ -382,7 +381,10 @@ This package provides the Zabbix Java Gateway.
 %patch -P2 -p1
 %patch -P3 -p1
 %patch -P4 -p1
-%patch -P5 -p1
+
+%{__sed} -i -e '1s,/usr/bin/env php,/usr/bin/php,' \
+	ui/vendor/symfony/yaml/Resources/bin/yaml-lint \
+	ui/vendor/bin/yaml-lint
 
 %build
 %{__libtoolize}
